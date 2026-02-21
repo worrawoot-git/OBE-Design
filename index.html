@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBE Curriculum Designer - Local Storage Version</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cordia New', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .main-wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 600px;
+        }
+        
+        .sidebar {
+            background: #f8f9fa;
+            border-right: 2px solid #e0e0e0;
+            padding: 25px;
+            overflow-y: auto;
+            max-height: 800px;
+        }
+        
+        .sidebar h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+        
+        .template-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .template-btn {
+            padding: 12px 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 0.95em;
+        }
+        
+        .template-btn:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+            transform: translateX(5px);
+        }
+        
+        .template-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 11px 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95em;
+            text-align: left;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .btn-preview {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .btn-preview:hover {
+            background: #d97706;
+        }
+        
+        .content-area {
+            padding: 40px;
+            overflow-y: auto;
+            max-height: 800px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 5px;
+            border-bottom: 3px solid #e0e0e0;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            overflow-x: auto;
+        }
+        
+        .tab-btn {
+            padding: 12px 18px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: #999;
+            font-size: 0.95em;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .tab-btn:hover {
+            color: #667eea;
+        }
+        
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-section {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .form-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .form-section h3 {
+            color: #764ba2;
+            margin-top: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Cordia New', inherit;
+            font-size: 0.95em;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .editable-list {
+            list-style: none;
+            margin: 15px 0;
+        }
+        
+        .editable-list li {
+            background: white;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .editable-list li:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .editable-list li span {
+            flex: 1;
+            margin-right: 15px;
+        }
+        
+        .editable-list button {
+            padding: 8px 12px;
+            font-size: 0.85em;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9em;
+        }
+        
+        th, td {
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background: #f0f0f0;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        tr:nth-child(even) {
+            background: #fafafa;
+        }
+        
+        .msg-success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #28a745;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .msg-info {
+            background: #cfe2ff;
+            color: #084298;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #0d6efd;
+        }
+        
+        .msg-error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #f5c6cb;
+        }
+        
+        .msg-warning {
+            background: #fff3cd;
+            color: #664d03;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #ffb700;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .main-wrapper {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                border-right: none;
+                border-bottom: 2px solid #e0e0e0;
+                max-height: none;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .badge-saved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .auto-save-indicator {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .action-buttons button {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        /* Modal for Preview */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 900px;
+            max-height: 80vh;
+            overflow-y: auto;
+            width: 95%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+            margin: 0;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .preview-section {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .preview-section h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .preview-section p, .preview-section li {
+            margin: 8px 0;
+        }
+
+        .preview-section ul {
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 OBE Curriculum Designer</h1>
+            <p>ออกแบบหลักสูตร OBE ด้วย Local Storage (บันทึกอัตโนมัติในเบราว์เซอร์)</p>
+        </div>
+        
+        <div class="main-wrapper">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h3>📋 เทมเพลต</h3>
+                <div class="template-list">
+                    <button class="template-btn active" onclick="switchTemplate('software')">
+                        💻 วิศวกรรมซอฟต์แวร์
+                    </button>
+                    <button class="template-btn" onclick="switchTemplate('business')">
+                        📊 บริหารธุรกิจ
+                    </button>
+                    <button class="template-btn" onclick="switchTemplate('education')">
+                        🎓 วิทยาศาสตร์การศึกษา
+                    </button>
+                    <button class="template-btn" onclick="switchTemplate('engineering')">
+                        ⚙️ วิศวกรรมโยธา
+                    </button>
+                    <button class="template-btn" onclick="switchTemplate('blank')">
+                        ✏️ แบบเปล่า
+                    </button>
+                </div>
+                
+                <h3 style="margin-top: 30px;">💾 ข้อมูล</h3>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="resetForm()">
+                        🔄 รีเซ็ตฟอร์ม
+                    </button>
+                    <button class="btn-danger" onclick="clearAllData()">
+                        🗑️ ล้างทั้งหมด
+                    </button>
+                </div>
+                
+                <h3 style="margin-top: 30px;">👁️ ตัวอย่าง & ส่งออก</h3>
+                <div class="button-group">
+                    <button class="btn-preview" onclick="showPreview()">
+                        👁️ ดูตัวอย่าง
+                    </button>
+                    <button class="btn-success" onclick="downloadWord()">
+                        📄 ดาวน์โหลด Word
+                    </button>
+                    <button class="btn-success" onclick="downloadJSON()">
+                        📋 ดาวน์โหลด JSON
+                    </button>
+                    <button class="btn-success" onclick="printPDF()">
+                        📑 พิมพ์ PDF
+                    </button>
+                </div>
+                
+                <div class="auto-save-indicator" style="margin-top: 30px;">
+                    <div id="saveStatus">💾 บันทึกอัตโนมัติ</div>
+                    <span id="lastSaved" style="font-size: 0.8em; color: #999;"></span>
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Tabs Navigation -->
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('basic')">📝 ข้อมูลพื้นฐาน</button>
+                    <button class="tab-btn" onclick="switchTab('plos')">🎯 PLOs</button>
+                    <button class="tab-btn" onclick="switchTab('clos')">📊 CLOs</button>
+                    <button class="tab-btn" onclick="switchTab('bloom')">🧠 Bloom's</button>
+                    <button class="tab-btn" onclick="switchTab('weekly')">📅 15 สัปดาห์</button>
+                    <button class="tab-btn" onclick="switchTab('activities')">🎯 กิจกรรม</button>
+                    <button class="tab-btn" onclick="switchTab('assessment')">✅ ประเมินผล</button>
+                    <button class="tab-btn" onclick="switchTab('mapping')">🗺️ Mapping</button>
+                </div>
+                
+                <!-- Tab 1: Basic Info -->
+                <div class="tab-content active" id="tab-basic">
+                    <div class="form-section">
+                        <h2>📝 ข้อมูลรายวิชา</h2>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>ชื่อหลักสูตร *</label>
+                                <input type="text" id="curriculumName" placeholder="เช่น หลักสูตรวิศวกรรมซอฟต์แวร์" oninput="autoSave()">
+                            </div>
+                            <div class="form-group">
+                                <label>ชื่อรายวิชา *</label>
+                                <input type="text" id="courseName" placeholder="เช่น วิศวกรรมซอฟต์แวร์ขั้นสูง" oninput="autoSave()">
+                            </div>
+                            <div class="form-group">
+                                <label>รหัสรายวิชา *</label>
+                                <input type="text" id="courseCode" placeholder="เช่น CS401" oninput="autoSave()">
+                            </div>
+                            <div class="form-group">
+                                <label>จำนวนหน่วยกิต *</label>
+                                <input type="number" id="credits" min="1" max="6" value="3" oninput="autoSave()">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>คำอธิบายรายวิชา</label>
+                            <textarea id="courseDescription" placeholder="คำอธิบายสั้นๆ เกี่ยวกับเนื้อหารายวิชา" oninput="autoSave()"></textarea>
+                        </div>
+                        
+                        <div class="msg-info">
+                            <strong>💡 เคล็ดลับ:</strong> ข้อมูลของคุณจะบันทึกอัตโนมัติในเบราว์เซอร์ คุณสามารถปิดแท็บแล้วกลับมาเมื่อไหร่ก็ได้
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tab 2: PLOs -->
+                <div class="tab-content" id="tab-plos">
+                    <div class="form-section">
+                        <h2>🎯 Program Learning Outcomes (PLOs)</h2>
+                        <p style="color: #666; margin-bottom: 15px;">ผลลัพธ์การเรียนรู้ของหลักสูตร (3-5 ข้อ) - ยึดตามมาตรฐาน SMART</p>
+                        
+                        <h3>PLOs ปัจจุบัน</h3>
+                        <ul class="editable-list" id="plosList"></ul>
+                        
+                        <h3>เพิ่ม PLO ใหม่</h3>
+                        <div class="form-group">
+                            <textarea id="newPLO" placeholder="เช่น PLO1: จบการศึกษาแล้วสามารถออกแบบและพัฒนาระบบซอฟต์แวร์ที่มีคุณภาพ"></textarea>
+                        </div>
+                        
+                        <button class="btn-primary" onclick="addPLO()">➕ เพิ่ม PLO</button>
+                    </div>
+                </div>
+                
+                <!-- Tab 3: CLOs -->
+                <div class="tab-content" id="tab-clos">
+                    <div class="form-section">
+                        <h2>📊 Course Learning Outcomes (CLOs)</h2>
+                        <p style="color: #666; margin-bottom: 15px;">ผลลัพธ์การเรียนรู้ของรายวิชา (4-6 ข้อ) - ยึดตามหลัก Backward Curriculum Design</p>
+                        
+                        <h3>CLOs ปัจจุบัน</h3>
+                        <ul class="editable-list" id="closList"></ul>
+                        
+                        <h3>เพิ่ม CLO ใหม่</h3>
+                        <div class="form-group">
+                            <textarea id="newCLO" placeholder="เช่น CLO1: ผู้เรียนสามารถอธิบายแนวคิด Design Pattern"></textarea>
+                        </div>
+                        
+                        <button class="btn-primary" onclick="addCLO()">➕ เพิ่ม CLO</button>
+                    </div>
+                </div>
+                
+                <!-- Tab 4: Bloom's Taxonomy -->
+                <div class="tab-content" id="tab-bloom">
+                    <div class="form-section">
+                        <h2>🧠 Bloom's Taxonomy</h2>
+                        <p style="color: #666; margin-bottom: 15px;">จัดระดับการเรียนรู้จากต่ำสุดไปสูงสุด</p>
+                        
+                        <table>
+                            <tr>
+                                <th style="width:20%;">ระดับ</th>
+                                <th style="width:25%;">Verbs (คำศัพท์)</th>
+                                <th>รายละเอียดสำหรับรายวิชา</th>
+                            </tr>
+                            <tr>
+                                <td><strong>1. Remember</strong></td>
+                                <td>จำ, ระบุ, บอก, เลือก</td>
+                                <td><textarea id="bloom1" oninput="autoSave()" style="width:100%; height:70px;"></textarea></td>
+                            </tr>
+                            <tr>
+                                <td><strong>2. Understand</strong></td>
+                                <td>อธิบาย, สรุป, บรรยาย, แสดง</td>
+                                <td><textarea id="bloom2" oninput="autoSave()" style="width:100%; height:70px;"></textarea></td>
+                            </tr>
+                            <tr>
+                                <td><strong>3. Apply</strong></td>
+                                <td>ประยุกต์, ใช้, แปลง, แก้</td>
+                                <td><textarea id="bloom3" oninput="autoSave()" style="width:100%; height:70px;"></textarea></td>
+                            </tr>
+                            <tr>
+                                <td><strong>4. Analyze</strong></td>
+                                <td>วิเคราะห์, เปรียบเทียบ, จำแนก</td>
+                                <td><textarea id="bloom4" oninput="autoSave()" style="width:100%; height:70px;"></textarea></td>
+                            </tr>
+                            <tr>
+                                <td><strong>5. Evaluate</strong></td>
+                                <td>ตัดสิน, วิจารณ์, ประเมิน, เทียบ</td>
+                                <td><textarea id="bloom5" oninput="autoSave()" style="width:100%; height:70px;"></textarea></td>
+                            </tr>
+                            <tr>
+                                <td><strong>6. Create</strong></td>
+                                <td>สร้าง, ออกแบบ, เขียน, ประดิษฐ์</td>
+                                <td><textarea id="bloom6" oninput="autoSave()" style="width:100%; height:70px;"></textarea></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Tab 5: Weekly Plan -->
+                <div class="tab-content" id="tab-weekly">
+                    <div class="form-section">
+                        <h2>📅 แผนการเรียนรู้ 15 สัปดาห์</h2>
+                        
+                        <div class="msg-warning">
+                            <strong>📌 ขั้นตอน:</strong> คลิกปุ่มด้านล่างเพื่อสร้างตารางสัปดาห์
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn-primary" onclick="generateWeeklyTable()">🔄 สร้างตารางสัปดาห์</button>
+                        </div>
+                        
+                        <table id="weeklyTable"></table>
+                    </div>
+                </div>
+                
+                <!-- Tab 6: Activities -->
+                <div class="tab-content" id="tab-activities">
+                    <div class="form-section">
+                        <h2>🎯 กิจกรรมการเรียนรู้</h2>
+                        <p style="color: #666; margin-bottom: 15px;">ประเภทกิจกรรมที่หลากหลายและสอดคล้องกับ CLOs</p>
+                        
+                        <div class="msg-info">
+                            <strong>ประเภทกิจกรรม:</strong>
+                            <ul style="margin: 10px 0 0 20px;">
+                                <li>📌 Project-Based Learning (PBL) - การเรียนรู้ผ่านโครงการ</li>
+                                <li>📌 Problem-Based Learning (PrBL) - การแก้ปัญหาจริง</li>
+                                <li>📌 Activity-Based Learning (ABL) - กิจกรรมการเรียนรู้</li>
+                                <li>📌 Collaborative Learning (CL) - การเรียนรู้เป็นกลุ่ม</li>
+                                <li>📌 Case Study (CS) - การศึกษากรณีศึกษา</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn-primary" onclick="generateActivitiesTable()">🔄 สร้างตารางกิจกรรม</button>
+                        </div>
+                        
+                        <table id="activitiesTable"></table>
+                    </div>
+                </div>
+                
+                <!-- Tab 7: Assessment -->
+                <div class="tab-content" id="tab-assessment">
+                    <div class="form-section">
+                        <h2>✅ การประเมินผล (100 คะแนน)</h2>
+                        
+                        <div class="msg-warning">
+                            <strong>📌 ขั้นตอน:</strong> คลิกปุ่มด้านล่างเพื่อสร้างตารางการประเมินผล
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn-primary" onclick="generateAssessmentTables()">🔄 สร้างตารางการประเมิน</button>
+                        </div>
+                        
+                        <h3>Formative Assessment (การประเมินระหว่างเรียน)</h3>
+                        <table id="formativeTable"></table>
+                        
+                        <h3 style="margin-top: 30px;">Summative Assessment (การประเมินสิ้นสุด)</h3>
+                        <table id="summativeTable"></table>
+                        
+                        <div class="msg-info" style="margin-top: 20px;">
+                            <strong>📊 สัดส่วนรวม:</strong>
+                            <div id="assessmentTotal" style="margin-top: 10px; font-size: 1.1em;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tab 8: Mapping -->
+                <div class="tab-content" id="tab-mapping">
+                    <div class="form-section">
+                        <h2>🗺️ Curriculum Mapping Matrix</h2>
+                        <p style="color: #666; margin-bottom: 15px;">แสดงความสัมพันธ์ระหว่าง CLO, PLO, Bloom's Level และ Assessment</p>
+                        
+                        <div class="msg-warning">
+                            <strong>📌 ขั้นตอน:</strong> ต้องเพิ่ม CLOs ก่อน แล้วคลิกปุ่มสร้าง Mapping
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn-primary" onclick="generateMapping()">🔄 สร้าง Mapping</button>
+                        </div>
+                        
+                        <table id="mappingTable" style="font-size: 0.85em;"></table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="previewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👁️ ตัวอย่างเอกสาร</h2>
+                <button class="close-modal" onclick="closePreview()">×</button>
+            </div>
+            <div id="previewContent"></div>
+            <div class="action-buttons" style="margin-top: 30px;">
+                <button class="btn-success" onclick="downloadWord()">📄 ดาวน์โหลด Word</button>
+                <button class="btn-secondary" onclick="closePreview()">ปิด</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hidden file input -->
+    <input type="file" id="fileInput" style="display:none;" accept=".json">
+
+    <script>
+        // ========== Data Structure ==========
+        let curriculumData = {
+            basic: {
+                curriculumName: '',
+                courseName: '',
+                courseCode: '',
+                credits: 3,
+                courseDescription: ''
+            },
+            plos: [],
+            clos: [],
+            bloom: {
+                remember: '',
+                understand: '',
+                apply: '',
+                analyze: '',
+                evaluate: '',
+                create: ''
+            },
+            weeklyPlan: {},
+            activities: {},
+            assessment: {
+                formative: [],
+                summative: []
+            },
+            mapping: {}
+        };
+        
+        // ========== Template Data ==========
+        const templates = {
+            software: {
+                basic: {
+                    curriculumName: 'หลักสูตรวิศวกรรมซอฟต์แวร์',
+                    courseName: 'วิศวกรรมซอฟต์แวร์ขั้นสูง',
+                    courseCode: 'CS401',
+                    credits: 3,
+                    courseDescription: 'หลักการและวิธีการออกแบบระบบซอฟต์แวร์ที่มีคุณภาพโดยยึดตามหลักวิศวกรรม'
+                },
+                plos: [
+                    'PLO1: จบการศึกษาแล้วสามารถออกแบบและพัฒนาระบบซอฟต์แวร์ที่มีคุณภาพตามมาตรฐาน',
+                    'PLO2: สามารถวิเคราะห์ปัญหาเชิงเทคนิคและหาโซลูชันที่เหมาะสมและยั่งยืน',
+                    'PLO3: มีความสามารถในการสื่อสารและทำงานเป็นทีมในสภาแวดล้อมมัลติดิซิปลินารี'
+                ],
+                clos: [
+                    'CLO1: ผู้เรียนสามารถบอกและระบุความหมายของ Design Pattern ต่างๆ',
+                    'CLO2: ผู้เรียนสามารถอธิบายความสำคัญและประโยชน์ของ SOLID Principles',
+                    'CLO3: ผู้เรียนสามารถประยุกต์ใช้ Design Pattern ในการออกแบบระบบจริง',
+                    'CLO4: ผู้เรียนสามารถวิเคราะห์คุณภาพและข้อดีข้อเสียของการออกแบบ',
+                    'CLO5: ผู้เรียนสามารถประเมินและเปรียบเทียบแนวทางออกแบบต่างๆ',
+                    'CLO6: ผู้เรียนสามารถสร้างระบบที่ปฏิบัติตามหลัก Design Pattern อย่างเหมาะสม'
+                ]
+            },
+            business: {
+                basic: {
+                    curriculumName: 'หลักสูตรบริหารธุรกิจ',
+                    courseName: 'การบริหารการเปลี่ยนแปลง',
+                    courseCode: 'BUS301',
+                    credits: 3,
+                    courseDescription: 'ศึกษากระบวนการบริหารการเปลี่ยนแปลงในองค์กรและกลยุทธ์การจัดการเปลี่ยนแปลงอย่างยั่งยืน'
+                },
+                plos: [
+                    'PLO1: มีความเข้าใจอย่างลึกซึ้งเกี่ยวกับการเปลี่ยนแปลงในองค์กร',
+                    'PLO2: สามารถวางแผนและบริหารการเปลี่ยนแปลงด้วยวิธีที่มีประสิทธิภาพ',
+                    'PLO3: มีทักษะในการสื่อสาร นำการเปลี่ยนแปลง และแก้ความขัดแย้ง'
+                ],
+                clos: [
+                    'CLO1: บอกและระบุแนวคิดการเปลี่ยนแปลงในองค์กร',
+                    'CLO2: อธิบายประเภท สาเหตุ และผลกระทบของการเปลี่ยนแปลง',
+                    'CLO3: ประยุกต์ใช้กลยุทธ์และเครื่องมือการเปลี่ยนแปลง',
+                    'CLO4: วิเคราะห์ความต้านทานต่อการเปลี่ยนแปลงและหาวิธีเอาชนะ',
+                    'CLO5: ประเมินผลการเปลี่ยนแปลงและความสำเร็จของโครงการ',
+                    'CLO6: ออกแบบแผนการเปลี่ยนแปลงที่เหมาะสมสำหรับองค์กร'
+                ]
+            },
+            education: {
+                basic: {
+                    curriculumName: 'หลักสูตรวิทยาศาสตร์การศึกษา',
+                    courseName: 'การวัดและประเมินผลการเรียนรู้',
+                    courseCode: 'EDU401',
+                    credits: 3,
+                    courseDescription: 'ศึกษาวิธีการวัดและประเมินผลการเรียนรู้ของผู้เรียนแบบรอบด้านและสอดคล้องกับวัตถุประสงค์'
+                },
+                plos: [
+                    'PLO1: มีความเข้าใจแนวคิดและทฤษฎีการวัดและประเมินผลการเรียนรู้',
+                    'PLO2: สามารถออกแบบเครื่องมือวัดผลที่มีคุณภาพและตรงวัตถุประสงค์',
+                    'PLO3: สามารถใช้ผลการประเมินเพื่อปรับปรุงการเรียนการสอนอย่างเป็นระบบ'
+                ],
+                clos: [
+                    'CLO1: บอกความหมายและประเภทของการวัดและประเมินผล',
+                    'CLO2: อธิบายความแตกต่างและความสัมพันธ์ของการวัด ประเมิน ทดสอบ',
+                    'CLO3: ประยุกต์ใช้เครื่องมือวัดผลแบบต่างๆ',
+                    'CLO4: วิเคราะห์ผลการประเมินและตีความหมายข้อมูล',
+                    'CLO5: ประเมินคุณภาพ ความตรง ความเชื่อถือได้ของเครื่องมือวัด',
+                    'CLO6: ออกแบบแบบประเมินที่หลากหลายและเหมาะสม'
+                ]
+            },
+            engineering: {
+                basic: {
+                    curriculumName: 'หลักสูตรวิศวกรรมโยธา',
+                    courseName: 'วิศวกรรมการก่อสร้าง',
+                    courseCode: 'CE401',
+                    credits: 3,
+                    courseDescription: 'ศึกษากระบวนการก่อสร้าง การบริหารโครงการ และการควบคุมคุณภาพในการก่อสร้าง'
+                },
+                plos: [
+                    'PLO1: มีความเข้าใจเชิงลึกเกี่ยวกับวิธีการ เทคโนโลยี และการจัดการก่อสร้าง',
+                    'PLO2: สามารถวางแผนและควบคุมการก่อสร้างให้สำเร็จตามระยะเวลาและงบประมาณ',
+                    'PLO3: สามารถแก้ไขปัญหาเชิงเทคนิคและจัดการความเสี่ยงในโครงการ'
+                ],
+                clos: [
+                    'CLO1: บอกขั้นตอนและกระบวนการก่อสร้างแบบต่างๆ',
+                    'CLO2: อธิบายวิธีการ เครื่องมือ และวัสดุก่อสร้างสมัยใหม่',
+                    'CLO3: ประยุกต์ใช้วิธีการและเทคโนโลยีก่อสร้างในโครงการจริง',
+                    'CLO4: วิเคราะห์เทคนิค ประสิทธิภาพ และความปลอดภัยของการก่อสร้าง',
+                    'CLO5: ประเมินคุณภาพ ความปลอดภัย และความเหมาะสมของการก่อสร้าง',
+                    'CLO6: ออกแบบและวางแผนการก่อสร้างที่บูรณาการความรู้ต่างด้าน'
+                ]
+            },
+            blank: {
+                basic: {
+                    curriculumName: '',
+                    courseName: '',
+                    courseCode: '',
+                    credits: 3,
+                    courseDescription: ''
+                },
+                plos: [],
+                clos: []
+            }
+        };
+        
+        // ========== Functions ==========
+        
+        function switchTemplate(templateName) {
+            document.querySelectorAll('.template-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            loadTemplate(templateName);
+        }
+        
+        function loadTemplate(templateName) {
+            const template = templates[templateName];
+            if (!template) return;
+            
+            curriculumData.basic = { ...template.basic };
+            curriculumData.plos = [...(template.plos || [])];
+            curriculumData.clos = [...(template.clos || [])];
+            
+            loadAllData();
+            autoSave();
+            showMessage('✅ โหลด Template เสร็จสิ้น', 'success');
+        }
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function renderPLOs() {
+            const plosList = document.getElementById('plosList');
+            if (curriculumData.plos.length === 0) {
+                plosList.innerHTML = '<li style="color: #999; border: 1px dashed #ccc;"><span>ยังไม่มี PLO - คลิกเพิ่ม PLO ใหม่</span></li>';
+                return;
+            }
+            plosList.innerHTML = curriculumData.plos.map((plo, idx) => `
+                <li>
+                    <span>${plo}</span>
+                    <button class="btn-danger" onclick="removePLO(${idx})">❌</button>
+                </li>
+            `).join('');
+        }
+        
+        function renderCLOs() {
+            const closList = document.getElementById('closList');
+            if (curriculumData.clos.length === 0) {
+                closList.innerHTML = '<li style="color: #999; border: 1px dashed #ccc;"><span>ยังไม่มี CLO - คลิกเพิ่ม CLO ใหม่</span></li>';
+                return;
+            }
+            closList.innerHTML = curriculumData.clos.map((clo, idx) => `
+                <li>
+                    <span>${clo}</span>
+                    <button class="btn-danger" onclick="removeCLO(${idx})">❌</button>
+                </li>
+            `).join('');
+        }
+        
+        function addPLO() {
+            const newPLO = document.getElementById('newPLO').value.trim();
+            if (!newPLO) {
+                showMessage('⚠️ กรุณาระบุ PLO', 'error');
+                return;
+            }
+            curriculumData.plos.push(newPLO);
+            document.getElementById('newPLO').value = '';
+            renderPLOs();
+            autoSave();
+            showMessage('✅ เพิ่ม PLO เสร็จสิ้น', 'success');
+        }
+        
+        function removePLO(index) {
+            curriculumData.plos.splice(index, 1);
+            renderPLOs();
+            autoSave();
+        }
+        
+        function addCLO() {
+            const newCLO = document.getElementById('newCLO').value.trim();
+            if (!newCLO) {
+                showMessage('⚠️ กรุณาระบุ CLO', 'error');
+                return;
+            }
+            curriculumData.clos.push(newCLO);
+            document.getElementById('newCLO').value = '';
+            renderCLOs();
+            autoSave();
+            showMessage('✅ เพิ่ม CLO เสร็จสิ้น', 'success');
+        }
+        
+        function removeCLO(index) {
+            curriculumData.clos.splice(index, 1);
+            renderCLOs();
+            autoSave();
+        }
+        
+        function generateWeeklyTable() {
+            const table = document.getElementById('weeklyTable');
+            let html = `
+                <tr>
+                    <th style="width:10%;">สัปดาห์</th>
+                    <th style="width:30%;">หัวข้อ</th>
+                    <th style="width:30%;">กิจกรรม</th>
+                    <th style="width:30%;">การประเมิน</th>
+                </tr>
+            `;
+            
+            for (let i = 1; i <= 15; i++) {
+                const weekData = curriculumData.weeklyPlan[`Week${i}`] || {};
+                html += `
+                    <tr>
+                        <td><strong>W${i}</strong></td>
+                        <td><input type="text" class="weekTopic" value="${weekData.topic || ''}" data-week="${i}" placeholder="หัวข้อ" oninput="updateWeeklyPlan()"></td>
+                        <td><input type="text" class="weekActivity" value="${weekData.activity || ''}" data-week="${i}" placeholder="กิจกรรม" oninput="updateWeeklyPlan()"></td>
+                        <td><input type="text" class="weekAssess" value="${weekData.assessment || ''}" data-week="${i}" placeholder="การประเมิน" oninput="updateWeeklyPlan()"></td>
+                    </tr>
+                `;
+            }
+            
+            table.innerHTML = html;
+            showMessage('✅ สร้างตารางสัปดาห์เสร็จสิ้น', 'success');
+        }
+        
+        function updateWeeklyPlan() {
+            curriculumData.weeklyPlan = {};
+            document.querySelectorAll('.weekTopic').forEach(input => {
+                const week = input.getAttribute('data-week');
+                curriculumData.weeklyPlan[`Week${week}`] = {
+                    topic: input.value,
+                    activity: document.querySelector(`.weekActivity[data-week="${week}"]`).value,
+                    assessment: document.querySelector(`.weekAssess[data-week="${week}"]`).value
+                };
+            });
+            autoSave();
+        }
+        
+        function generateActivitiesTable() {
+            const table = document.getElementById('activitiesTable');
+            const activities = ['Project-Based Learning', 'Problem-Based Learning', 'Case Study', 'Collaborative Learning', 'Activity-Based Learning'];
+            
+            let html = `
+                <tr>
+                    <th style="width:20%;">ประเภท</th>
+                    <th style="width:30%;">คำอธิบาย</th>
+                    <th style="width:20%;">ช่วงเวลา</th>
+                    <th style="width:30%;">ผลลัพธ์</th>
+                </tr>
+            `;
+            
+            activities.forEach((activity, idx) => {
+                const actData = curriculumData.activities[activity] || {};
+                html += `
+                    <tr>
+                        <td><strong>${activity}</strong></td>
+                        <td><input type="text" class="actDesc" value="${actData.description || ''}" data-activity="${idx}" placeholder="คำอธิบาย" oninput="updateActivities()"></td>
+                        <td><input type="text" class="actPeriod" value="${actData.period || ''}" data-activity="${idx}" placeholder="เช่น W3-5" oninput="updateActivities()"></td>
+                        <td><input type="text" class="actResult" value="${actData.result || ''}" data-activity="${idx}" placeholder="ผลลัพธ์" oninput="updateActivities()"></td>
+                    </tr>
+                `;
+            });
+            
+            table.innerHTML = html;
+            showMessage('✅ สร้างตารางกิจกรรมเสร็จสิ้น', 'success');
+        }
+        
+        function updateActivities() {
+            curriculumData.activities = {};
+            document.querySelectorAll('.actDesc').forEach(input => {
+                const idx = input.getAttribute('data-activity');
+                const activities = ['Project-Based Learning', 'Problem-Based Learning', 'Case Study', 'Collaborative Learning', 'Activity-Based Learning'];
+                curriculumData.activities[activities[idx]] = {
+                    description: input.value,
+                    period: document.querySelector(`.actPeriod[data-activity="${idx}"]`).value,
+                    result: document.querySelector(`.actResult[data-activity="${idx}"]`).value
+                };
+            });
+            autoSave();
+        }
+        
+        function generateAssessmentTables() {
+            // Formative
+            const formTable = document.getElementById('formativeTable');
+            let formHtml = `
+                <tr>
+                    <th style="width:25%;">วิธีการ</th>
+                    <th style="width:15%;">สัดส่วน (%)</th>
+                    <th style="width:30%;">Rubric Score</th>
+                    <th style="width:30%;">หมายเหตุ</th>
+                </tr>
+            `;
+            const formMethods = ['Quiz สั้น', 'Class Discussion', 'Weekly Assignment', 'In-class Participation'];
+            formMethods.forEach((method, idx) => {
+                const formData = curriculumData.assessment.formative[idx] || {};
+                formHtml += `
+                    <tr>
+                        <td>${method}</td>
+                        <td><input type="number" class="formWeight" min="0" max="100" value="${formData.weight || 0}" data-method="${idx}" placeholder="%" oninput="updateAssessment()" style="width:70px;"></td>
+                        <td><input type="text" class="formRubric" value="${formData.rubric || ''}" data-method="${idx}" placeholder="เช่น 4 ข้อ ข้อละ 2.5" oninput="updateAssessment()"></td>
+                        <td><input type="text" class="formNote" value="${formData.note || ''}" data-method="${idx}" placeholder="หมายเหตุ" oninput="updateAssessment()"></td>
+                    </tr>
+                `;
+            });
+            formTable.innerHTML = formHtml;
+            
+            // Summative
+            const summTable = document.getElementById('summativeTable');
+            let summHtml = `
+                <tr>
+                    <th style="width:25%;">วิธีการ</th>
+                    <th style="width:15%;">สัดส่วน (%)</th>
+                    <th style="width:30%;">Rubric Score</th>
+                    <th style="width:30%;">หมายเหตุ</th>
+                </tr>
+            `;
+            const summMethods = ['Project 1', 'Project 2', 'Final Exam', 'Portfolio'];
+            summMethods.forEach((method, idx) => {
+                const summData = curriculumData.assessment.summative[idx] || {};
+                summHtml += `
+                    <tr>
+                        <td>${method}</td>
+                        <td><input type="number" class="summWeight" min="0" max="100" value="${summData.weight || 0}" data-method="${idx}" placeholder="%" oninput="updateAssessment()" style="width:70px;"></td>
+                        <td><input type="text" class="summRubric" value="${summData.rubric || ''}" data-method="${idx}" placeholder="เช่น 20 คะแนน" oninput="updateAssessment()"></td>
+                        <td><input type="text" class="summNote" value="${summData.note || ''}" data-method="${idx}" placeholder="หมายเหตุ" oninput="updateAssessment()"></td>
+                    </tr>
+                `;
+            });
+            summTable.innerHTML = summHtml;
+            updateAssessment();
+            showMessage('✅ สร้างตารางการประเมินเสร็จสิ้น', 'success');
+        }
+        
+        function updateAssessment() {
+            // Formative
+            curriculumData.assessment.formative = [];
+            document.querySelectorAll('.formWeight').forEach(input => {
+                const idx = input.getAttribute('data-method');
+                const methods = ['Quiz สั้น', 'Class Discussion', 'Weekly Assignment', 'In-class Participation'];
+                curriculumData.assessment.formative.push({
+                    method: methods[idx],
+                    weight: parseInt(input.value) || 0,
+                    rubric: document.querySelector(`.formRubric[data-method="${idx}"]`).value,
+                    note: document.querySelector(`.formNote[data-method="${idx}"]`).value
+                });
+            });
+            
+            // Summative
+            curriculumData.assessment.summative = [];
+            document.querySelectorAll('.summWeight').forEach(input => {
+                const idx = input.getAttribute('data-method');
+                const methods = ['Project 1', 'Project 2', 'Final Exam', 'Portfolio'];
+                curriculumData.assessment.summative.push({
+                    method: methods[idx],
+                    weight: parseInt(input.value) || 0,
+                    rubric: document.querySelector(`.summRubric[data-method="${idx}"]`).value,
+                    note: document.querySelector(`.summNote[data-method="${idx}"]`).value
+                });
+            });
+            
+            // Calculate total
+            const formTotal = curriculumData.assessment.formative.reduce((sum, item) => sum + item.weight, 0);
+            const summTotal = curriculumData.assessment.summative.reduce((sum, item) => sum + item.weight, 0);
+            const total = formTotal + summTotal;
+            
+            let totalHtml = `<div>Formative: <strong>${formTotal}%</strong> | Summative: <strong>${summTotal}%</strong> | รวม: <strong style="font-size:1.2em;">${total}%</strong>`;
+            
+            if (total === 100) {
+                totalHtml += ' <span style="color:green;">✅ ถูกต้อง</span>';
+            } else if (total < 100) {
+                totalHtml += ` <span style="color:orange;">⚠️ เหลือ ${100-total}%</span>`;
+            } else {
+                totalHtml += ` <span style="color:red;">❌ เกิน ${total-100}%</span>`;
+            }
+            totalHtml += '</div>';
+            
+            document.getElementById('assessmentTotal').innerHTML = totalHtml;
+            autoSave();
+        }
+        
+        function generateMapping() {
+            if (curriculumData.clos.length === 0) {
+                showMessage('⚠️ ต้องเพิ่ม CLOs ก่อน', 'warning');
+                return;
+            }
+            
+            const table = document.getElementById('mappingTable');
+            const bloomLevels = ['Remember', 'Understand', 'Apply', 'Analyze', 'Evaluate', 'Create'];
+            const assessMethods = ['Quiz', 'Assignment', 'Project', 'Exam'];
+            
+            let html = `
+                <tr>
+                    <th>CLO</th>
+                    <th>PLO 1</th>
+                    <th>PLO 2</th>
+                    <th>PLO 3</th>
+                    <th>Bloom's</th>
+                    <th>Assessment</th>
+                </tr>
+            `;
+            
+            curriculumData.clos.forEach((clo, idx) => {
+                const mappingData = curriculumData.mapping[`CLO${idx+1}`] || {};
+                html += `
+                    <tr>
+                        <td><strong>CLO${idx+1}</strong></td>
+                        <td><input type="checkbox" class="plo1" data-clo="${idx}" ${mappingData.plo1 ? 'checked' : ''} onchange="updateMapping()"></td>
+                        <td><input type="checkbox" class="plo2" data-clo="${idx}" ${mappingData.plo2 ? 'checked' : ''} onchange="updateMapping()"></td>
+                        <td><input type="checkbox" class="plo3" data-clo="${idx}" ${mappingData.plo3 ? 'checked' : ''} onchange="updateMapping()"></td>
+                        <td>
+                            <select class="bloomLevel" data-clo="${idx}" onchange="updateMapping()">
+                                <option>เลือก</option>
+                                ${bloomLevels.map(l => `<option ${mappingData.bloomLevel === l ? 'selected' : ''}>${l}</option>`).join('')}
+                            </select>
+                        </td>
+                        <td>
+                            <select class="assessMethod" data-clo="${idx}" onchange="updateMapping()">
+                                <option>เลือก</option>
+                                ${assessMethods.map(m => `<option ${mappingData.assessMethod === m ? 'selected' : ''}>${m}</option>`).join('')}
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            table.innerHTML = html;
+            showMessage('✅ สร้าง Mapping เสร็จสิ้น', 'success');
+        }
+        
+        function updateMapping() {
+            curriculumData.mapping = {};
+            document.querySelectorAll('.bloomLevel').forEach(select => {
+                const idx = select.getAttribute('data-clo');
+                curriculumData.mapping[`CLO${parseInt(idx)+1}`] = {
+                    plo1: document.querySelector(`.plo1[data-clo="${idx}"]`).checked,
+                    plo2: document.querySelector(`.plo2[data-clo="${idx}"]`).checked,
+                    plo3: document.querySelector(`.plo3[data-clo="${idx}"]`).checked,
+                    bloomLevel: select.value,
+                    assessMethod: document.querySelector(`.assessMethod[data-clo="${idx}"]`).value
+                };
+            });
+            autoSave();
+        }
+        
+        // ========== Auto Save (Local Storage) ==========
+        
+        function autoSave() {
+            // Save basic info
+            curriculumData.basic = {
+                curriculumName: document.getElementById('curriculumName').value,
+                courseName: document.getElementById('courseName').value,
+                courseCode: document.getElementById('courseCode').value,
+                credits: parseInt(document.getElementById('credits').value) || 3,
+                courseDescription: document.getElementById('courseDescription').value
+            };
+            
+            // Save Bloom's
+            curriculumData.bloom = {
+                remember: document.getElementById('bloom1').value,
+                understand: document.getElementById('bloom2').value,
+                apply: document.getElementById('bloom3').value,
+                analyze: document.getElementById('bloom4').value,
+                evaluate: document.getElementById('bloom5').value,
+                create: document.getElementById('bloom6').value
+            };
+            
+            // Save to Local Storage
+            localStorage.setItem('obe_curriculum', JSON.stringify(curriculumData));
+            localStorage.setItem('obe_last_saved', new Date().toLocaleString('th-TH'));
+            updateSaveStatus();
+        }
+        
+        function updateSaveStatus() {
+            const lastSaved = localStorage.getItem('obe_last_saved');
+            document.getElementById('lastSaved').textContent = lastSaved ? `บันทึกเมื่อ: ${lastSaved}` : '';
+        }
+        
+        function loadFromStorage() {
+            const saved = localStorage.getItem('obe_curriculum');
+            if (saved) {
+                try {
+                    curriculumData = JSON.parse(saved);
+                    loadAllData();
+                } catch (e) {
+                    console.error('Error loading from storage:', e);
+                }
+            }
+        }
+        
+        function loadAllData() {
+            document.getElementById('curriculumName').value = curriculumData.basic.curriculumName;
+            document.getElementById('courseName').value = curriculumData.basic.courseName;
+            document.getElementById('courseCode').value = curriculumData.basic.courseCode;
+            document.getElementById('credits').value = curriculumData.basic.credits;
+            document.getElementById('courseDescription').value = curriculumData.basic.courseDescription;
+            
+            ['bloom1', 'bloom2', 'bloom3', 'bloom4', 'bloom5', 'bloom6'].forEach((id, idx) => {
+                const bloomKeys = ['remember', 'understand', 'apply', 'analyze', 'evaluate', 'create'];
+                document.getElementById(id).value = curriculumData.bloom[bloomKeys[idx]] || '';
+            });
+            
+            renderPLOs();
+            renderCLOs();
+            updateSaveStatus();
+        }
+        
+        // ========== Preview ==========
+        
+        function showPreview() {
+            autoSave();
+            
+            let previewHtml = `
+                <div class="preview-section">
+                    <h3>📚 ข้อมูลรายวิชา</h3>
+                    <p><strong>หลักสูตร:</strong> ${curriculumData.basic.curriculumName}</p>
+                    <p><strong>รายวิชา:</strong> ${curriculumData.basic.courseName}</p>
+                    <p><strong>รหัส:</strong> ${curriculumData.basic.courseCode} | <strong>หน่วยกิต:</strong> ${curriculumData.basic.credits}</p>
+                    <p><strong>คำอธิบาย:</strong> ${curriculumData.basic.courseDescription}</p>
+                </div>
+                
+                <div class="preview-section">
+                    <h3>🎯 Program Learning Outcomes (PLOs)</h3>
+                    <ul>
+                        ${curriculumData.plos.length > 0 ? curriculumData.plos.map(plo => `<li>${plo}</li>`).join('') : '<li style="color: #999;">ยังไม่มี PLO</li>'}
+                    </ul>
+                </div>
+                
+                <div class="preview-section">
+                    <h3>📊 Course Learning Outcomes (CLOs)</h3>
+                    <ul>
+                        ${curriculumData.clos.length > 0 ? curriculumData.clos.map(clo => `<li>${clo}</li>`).join('') : '<li style="color: #999;">ยังไม่มี CLO</li>'}
+                    </ul>
+                </div>
+                
+                <div class="preview-section">
+                    <h3>🧠 Bloom's Taxonomy</h3>
+                    <p><strong>1. Remember:</strong> ${curriculumData.bloom.remember || '(ยังไม่มี)'}</p>
+                    <p><strong>2. Understand:</strong> ${curriculumData.bloom.understand || '(ยังไม่มี)'}</p>
+                    <p><strong>3. Apply:</strong> ${curriculumData.bloom.apply || '(ยังไม่มี)'}</p>
+                    <p><strong>4. Analyze:</strong> ${curriculumData.bloom.analyze || '(ยังไม่มี)'}</p>
+                    <p><strong>5. Evaluate:</strong> ${curriculumData.bloom.evaluate || '(ยังไม่มี)'}</p>
+                    <p><strong>6. Create:</strong> ${curriculumData.bloom.create || '(ยังไม่มี)'}</p>
+                </div>
+                
+                <div class="preview-section">
+                    <h3>📅 แผนการเรียนรู้ 15 สัปดาห์</h3>
+                    ${Object.keys(curriculumData.weeklyPlan).length > 0 ? 
+                        `<table style="width: 100%; font-size: 0.9em;">
+                            <tr><th>สัปดาห์</th><th>หัวข้อ</th><th>กิจกรรม</th><th>การประเมิน</th></tr>
+                            ${Object.entries(curriculumData.weeklyPlan).slice(0, 5).map(([week, data]) => 
+                                `<tr><td>${week}</td><td>${data.topic || '-'}</td><td>${data.activity || '-'}</td><td>${data.assessment || '-'}</td></tr>`
+                            ).join('')}
+                            <tr><td colspan="4" style="text-align: center; color: #999;">... (แสดง 5 สัปดาห์แรก)</td></tr>
+                        </table>` 
+                        : '<p style="color: #999;">ยังไม่มีแผนสัปดาห์</p>'
+                    }
+                </div>
+                
+                <div class="preview-section">
+                    <h3>🎯 กิจกรรมการเรียนรู้</h3>
+                    ${Object.keys(curriculumData.activities).length > 0 ?
+                        `<ul>
+                            ${Object.entries(curriculumData.activities).map(([activity, data]) => 
+                                `<li><strong>${activity}:</strong> ${data.description} (${data.period})</li>`
+                            ).join('')}
+                        </ul>`
+                        : '<p style="color: #999;">ยังไม่มีกิจกรรม</p>'
+                    }
+                </div>
+                
+                <div class="preview-section">
+                    <h3>✅ การประเมินผล</h3>
+                    <p><strong>Formative:</strong> ${curriculumData.assessment.formative.length > 0 ? curriculumData.assessment.formative.map(item => `${item.method} (${item.weight}%)`).join(', ') : 'ยังไม่มี'}</p>
+                    <p><strong>Summative:</strong> ${curriculumData.assessment.summative.length > 0 ? curriculumData.assessment.summative.map(item => `${item.method} (${item.weight}%)`).join(', ') : 'ยังไม่มี'}</p>
+                    <p><strong>รวม:</strong> ${curriculumData.assessment.formative.reduce((sum, item) => sum + item.weight, 0) + curriculumData.assessment.summative.reduce((sum, item) => sum + item.weight, 0)}%</p>
+                </div>
+            `;
+            
+            document.getElementById('previewContent').innerHTML = previewHtml;
+            document.getElementById('previewModal').classList.add('show');
+        }
+        
+        function closePreview() {
+            document.getElementById('previewModal').classList.remove('show');
+        }
+        
+        // ========== Export Functions ==========
+        
+        function downloadWord() {
+            autoSave();
+            
+            let docContent = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Cordia New', Arial, sans-serif; line-height: 1.8; }
+        h1 { color: #667eea; border-bottom: 3px solid #667eea; padding-bottom: 10px; text-align: center; }
+        h2 { color: #764ba2; margin-top: 30px; margin-bottom: 15px; }
+        h3 { color: #667eea; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f0f0f0; color: #333; font-weight: bold; }
+        ol, ul { margin: 15px 0 15px 20px; }
+        li { margin-bottom: 8px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .section { page-break-inside: avoid; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 เอกสารออกแบบหลักสูตร OBE</h1>
+        <h2>${curriculumData.basic.curriculumName}</h2>
+        <p><strong>รายวิชา:</strong> ${curriculumData.basic.courseName}</p>
+        <p><strong>รหัส:</strong> ${curriculumData.basic.courseCode} | <strong>หน่วยกิต:</strong> ${curriculumData.basic.credits}</p>
+    </div>
+    
+    <div class="section">
+        <h2>1. ข้อมูลรายวิชา</h2>
+        <p><strong>หลักสูตร:</strong> ${curriculumData.basic.curriculumName}</p>
+        <p><strong>รายวิชา:</strong> ${curriculumData.basic.courseName}</p>
+        <p><strong>รหัสรายวิชา:</strong> ${curriculumData.basic.courseCode}</p>
+        <p><strong>หน่วยกิต:</strong> ${curriculumData.basic.credits}</p>
+        <p><strong>คำอธิบาย:</strong> ${curriculumData.basic.courseDescription}</p>
+    </div>
+    
+    <div class="section">
+        <h2>2. Program Learning Outcomes (PLOs)</h2>
+        <ol>
+            ${curriculumData.plos.map(plo => `<li>${plo}</li>`).join('') || '<li>ยังไม่มี PLO</li>'}
+        </ol>
+    </div>
+    
+    <div class="section">
+        <h2>3. Course Learning Outcomes (CLOs)</h2>
+        <ol>
+            ${curriculumData.clos.map(clo => `<li>${clo}</li>`).join('') || '<li>ยังไม่มี CLO</li>'}
+        </ol>
+    </div>
+    
+    <div class="section">
+        <h2>4. Bloom's Taxonomy</h2>
+        <table>
+            <tr><th>ระดับ</th><th>คำศัพท์</th><th>รายละเอียด</th></tr>
+            <tr><td>1. Remember</td><td>จำ, ระบุ, บอก</td><td>${curriculumData.bloom.remember}</td></tr>
+            <tr><td>2. Understand</td><td>อธิบาย, สรุป, บรรยาย</td><td>${curriculumData.bloom.understand}</td></tr>
+            <tr><td>3. Apply</td><td>ประยุกต์, ใช้, แปลง</td><td>${curriculumData.bloom.apply}</td></tr>
+            <tr><td>4. Analyze</td><td>วิเคราะห์, เปรียบเทียบ</td><td>${curriculumData.bloom.analyze}</td></tr>
+            <tr><td>5. Evaluate</td><td>ตัดสิน, วิจารณ์, ประเมิน</td><td>${curriculumData.bloom.evaluate}</td></tr>
+            <tr><td>6. Create</td><td>สร้าง, ออกแบบ, ประดิษฐ์</td><td>${curriculumData.bloom.create}</td></tr>
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>5. แผนการเรียนรู้ 15 สัปดาห์</h2>
+        <table>
+            <tr><th>สัปดาห์</th><th>หัวข้อ</th><th>กิจกรรม</th><th>การประเมิน</th></tr>
+            ${Object.entries(curriculumData.weeklyPlan).map(([week, data]) => 
+                `<tr><td>${week}</td><td>${data.topic || ''}</td><td>${data.activity || ''}</td><td>${data.assessment || ''}</td></tr>`
+            ).join('') || '<tr><td colspan="4" style="text-align: center; color: #999;">ยังไม่มีแผนสัปดาห์</td></tr>'}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>6. กิจกรรมการเรียนรู้</h2>
+        <table>
+            <tr><th>ประเภท</th><th>คำอธิบาย</th><th>ช่วงเวลา</th><th>ผลลัพธ์</th></tr>
+            ${Object.entries(curriculumData.activities).map(([activity, data]) => 
+                `<tr><td>${activity}</td><td>${data.description || ''}</td><td>${data.period || ''}</td><td>${data.result || ''}</td></tr>`
+            ).join('') || '<tr><td colspan="4" style="text-align: center; color: #999;">ยังไม่มีกิจกรรม</td></tr>'}
+        </table>
+    </div>
+    
+    <div class="section">
+        <h2>7. การประเมินผล (100 คะแนน)</h2>
+        
+        <h3>7.1 Formative Assessment</h3>
+        <table>
+            <tr><th>วิธีการ</th><th>สัดส่วน (%)</th><th>Rubric</th><th>หมายเหตุ</th></tr>
+            ${curriculumData.assessment.formative.length > 0 ? curriculumData.assessment.formative.map(item => 
+                `<tr><td>${item.method}</td><td>${item.weight}%</td><td>${item.rubric}</td><td>${item.note}</td></tr>`
+            ).join('') : '<tr><td colspan="4" style="text-align: center; color: #999;">ยังไม่มี</td></tr>'}
+        </table>
+        
+        <h3>7.2 Summative Assessment</h3>
+        <table>
+            <tr><th>วิธีการ</th><th>สัดส่วน (%)</th><th>Rubric</th><th>หมายเหตุ</th></tr>
+            ${curriculumData.assessment.summative.length > 0 ? curriculumData.assessment.summative.map(item => 
+                `<tr><td>${item.method}</td><td>${item.weight}%</td><td>${item.rubric}</td><td>${item.note}</td></tr>`
+            ).join('') : '<tr><td colspan="4" style="text-align: center; color: #999;">ยังไม่มี</td></tr>'}
+        </table>
+        
+        <p><strong>สัดส่วนรวม:</strong>
+            ${curriculumData.assessment.formative.reduce((sum, item) => sum + item.weight, 0)}% (Formative) + 
+            ${curriculumData.assessment.summative.reduce((sum, item) => sum + item.weight, 0)}% (Summative) = 
+            ${curriculumData.assessment.formative.reduce((sum, item) => sum + item.weight, 0) + curriculumData.assessment.summative.reduce((sum, item) => sum + item.weight, 0)}%
+        </p>
+    </div>
+    
+    <div class="section">
+        <h2>8. Curriculum Mapping Matrix</h2>
+        <table>
+            <tr><th>CLO</th><th>PLO 1</th><th>PLO 2</th><th>PLO 3</th><th>Bloom's Level</th><th>Assessment</th></tr>
+            ${Object.entries(curriculumData.mapping).length > 0 ? Object.entries(curriculumData.mapping).map(([clo, data]) => 
+                `<tr><td>${clo}</td><td>${data.plo1 ? '✓' : ''}</td><td>${data.plo2 ? '✓' : ''}</td><td>${data.plo3 ? '✓' : ''}</td><td>${data.bloomLevel}</td><td>${data.assessMethod}</td></tr>`
+            ).join('') : '<tr><td colspan="6" style="text-align: center; color: #999;">ยังไม่มี Mapping</td></tr>'}
+        </table>
+    </div>
+    
+    <p style="margin-top: 50px; color: #999; text-align: center; border-top: 1px solid #ddd; padding-top: 20px; font-size: 12px;">
+        เอกสารนี้สร้างขึ้นจากระบบ OBE Curriculum Designer<br>
+        วันที่: ${new Date().toLocaleDateString('th-TH')}
+    </p>
+</body>
+</html>`;
+            
+            const element = document.createElement('a');
+            const file = new Blob([docContent], { type: 'application/msword' });
+            element.href = URL.createObjectURL(file);
+            element.download = `OBE_${curriculumData.basic.courseCode}_${Date.now()}.doc`;
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+            showMessage('✅ ดาวน์โหลด Word เสร็จสิ้น', 'success');
+        }
+        
+        function downloadJSON() {
+            autoSave();
+            const dataStr = JSON.stringify(curriculumData, null, 2);
+            const element = document.createElement('a');
+            const file = new Blob([dataStr], { type: 'application/json' });
+            element.href = URL.createObjectURL(file);
+            element.download = `curriculum_${curriculumData.basic.courseCode}_${Date.now()}.json`;
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+            showMessage('✅ ดาวน์โหลด JSON เสร็จสิ้น', 'success');
+        }
+        
+        function printPDF() {
+            window.print();
+        }
+        
+        function resetForm() {
+            if (confirm('⚠️ ต้องการรีเซ็ตฟอร์มหรือ?')) {
+                document.getElementById('newPLO').value = '';
+                document.getElementById('newCLO').value = '';
+                showMessage('✅ รีเซ็ตฟอร์มเสร็จสิ้น', 'success');
+            }
+        }
+        
+        function clearAllData() {
+            if (confirm('⚠️ ต้องการล้างทั้งหมด? การกระทำนี้ไม่สามารถย้อนกลับได้')) {
+                localStorage.removeItem('obe_curriculum');
+                curriculumData = {
+                    basic: { curriculumName: '', courseName: '', courseCode: '', credits: 3, courseDescription: '' },
+                    plos: [],
+                    clos: [],
+                    bloom: {},
+                    weeklyPlan: {},
+                    activities: {},
+                    assessment: { formative: [], summative: [] },
+                    mapping: {}
+                };
+                loadAllData();
+                showMessage('✅ ล้างข้อมูลเสร็จสิ้น', 'success');
+            }
+        }
+        
+        function showMessage(msg, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `msg-${type}`;
+            div.textContent = msg;
+            document.querySelector('.content-area').insertBefore(div, document.querySelector('.tabs'));
+            setTimeout(() => div.remove(), 4000);
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('previewModal');
+            if (event.target === modal) {
+                closePreview();
+            }
+        }
+        
+        // ========== Initialize ==========
+        
+        window.addEventListener('load', () => {
+            loadFromStorage();
+            if (!curriculumData.basic.courseName) {
+                loadTemplate('software');
+            }
+        });
+    </script>
+</body>
+</html>
